@@ -1,0 +1,28 @@
+#!/bin/bash
+# Installs Docker and runs one container on port 80. Managed by Terraform.
+set -euo pipefail
+
+dnf install -y docker
+systemctl enable --now docker
+
+%{ if uses_ecr ~}
+TOKEN=$(curl -sS -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+REGION=$(curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/placement/region)
+REGISTRY="${split("/", container_image)[0]}"
+aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+%{ endif ~}
+
+docker run -d \
+  --name app \
+  --restart unless-stopped \
+%{ if read_only ~}
+  --read-only \
+%{ endif ~}
+%{ for path in tmpfs_paths ~}
+  --tmpfs ${path} \
+%{ endfor ~}
+  -p 80:${container_port} \
+%{ for key, value in container_env ~}
+  -e ${key}='${value}' \
+%{ endfor ~}
+  '${container_image}'

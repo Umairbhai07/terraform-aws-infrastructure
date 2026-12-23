@@ -1,0 +1,30 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Variable files: only committed, non-secret ones are allowed
+*.tfvars
+*.tfvars.json
+!dev.tfvars
+!*.tfvars.example
+backend.hcl
+
+# Secrets and local env
+.env
+.env.*
+*.pem
+*.key
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
